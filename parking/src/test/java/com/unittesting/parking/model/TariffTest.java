@@ -28,4 +28,10 @@ class TariffTest {
         ZonedDateTime entree = ZonedDateTime.of(2026, 12, 6, 20, 0, 0, 0, PARIS);
         assertThat(new Tariff().price(entree, entree.plusHours(1))).isEqualTo(100);
     }
+
+    @Test
+    void leTarifChangeQuandUneHeureCommenceApresVingtHeures() {
+        ZonedDateTime entree = ZonedDateTime.of(2026, 12, 6, 19, 30, 0, 0, PARIS);
+        assertThat(new Tariff().price(entree, entree.plusHours(2))).isEqualTo(340);
+    }
 }
