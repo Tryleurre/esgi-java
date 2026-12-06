@@ -88,6 +88,7 @@ public class CarPark {
             return false;
         }
         ticket.markUsed();
+        occupied--;
         exitBarrier.open();
         return true;
     }
