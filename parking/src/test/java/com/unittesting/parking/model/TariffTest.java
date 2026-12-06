@@ -1,0 +1,19 @@
+package com.unittesting.parking.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+
+import org.junit.jupiter.api.Test;
+
+class TariffTest {
+
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+
+    @Test
+    void quinzeMinutesSontGratuites() {
+        ZonedDateTime entree = ZonedDateTime.of(2026, 12, 6, 10, 0, 0, 0, PARIS);
+        assertThat(new Tariff().price(entree, entree.plusMinutes(15))).isZero();
+    }
+}
