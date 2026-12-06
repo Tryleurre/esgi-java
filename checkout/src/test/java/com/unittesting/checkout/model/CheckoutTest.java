@@ -45,4 +45,14 @@ class CheckoutTest {
 
         assertThat(caisse.total()).isZero();
     }
+
+    @Test
+    void donneDeuxPointsPourUnEuroCinquante() {
+        Product produit = new Product("123", "Article", 150, false);
+        Checkout caisse = new Checkout(code -> Optional.of(produit), List.of(), null, null, null,
+                Clock.systemUTC());
+        caisse.scan("123");
+
+        assertThat(caisse.pointsEarned()).isEqualTo(2);
+    }
 }
