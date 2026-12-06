@@ -22,4 +22,16 @@ class CheckoutTest {
 
         assertThat(caisse.applyCoupon(coupon)).isTrue();
     }
+
+    @Test
+    void accepteCouponLeJourDeSonExpiration() {
+        Product produit = new Product("123", "Article", 1000, false);
+        Checkout caisse = new Checkout(code -> Optional.of(produit), List.of(), null, null, null,
+                Clock.systemUTC());
+        caisse.scan("123");
+
+        Coupon coupon = new Coupon("PROMO", 200, 0, LocalDate.now());
+
+        assertThat(caisse.applyCoupon(coupon)).isTrue();
+    }
 }
