@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.Test;
 
@@ -43,16 +44,42 @@ class CarParkTest {
         assertThat(second.number()).isEqualTo(2);
     }
 
+    @Test
+    void leMontantDuEstLeTarifMoinsCeQuiEstDejaPaye() {
+        Fixture fixture = new Fixture(1);
+        Ticket ticket = fixture.parking.enter().orElseThrow();
+        fixture.clock.avancer(2, ChronoUnit.HOURS);
+        fixture.parking.pay(ticket);
+        fixture.clock.avancer(30, ChronoUnit.MINUTES);
+
+        assertThat(fixture.parking.amountDue(ticket)).isEqualTo(240);
+    }
+
     private static class Fixture {
+        private final TestClock clock = new TestClock();
         private final BarrierFausse entree = new BarrierFausse();
         private final ImprimanteFausse imprimante = new ImprimanteFausse();
         private final CarPark parking;
 
         private Fixture(int capacity) {
-            Clock clock = Clock.fixed(Instant.parse("2026-12-06T09:00:00Z"), ZoneId.of("Europe/Paris"));
             parking = new CarPark(capacity, clock, new Tariff(), entree, new BarrierFausse(),
                     imprimante, cents -> true);
         }
+    }
+
+    private static class TestClock extends Clock {
+        private Instant instant = Instant.parse("2026-12-06T09:00:00Z");
+
+        private void avancer(long amount, ChronoUnit unit) { instant = instant.plus(amount, unit); }
+
+        @Override
+        public ZoneId getZone() { return ZoneId.of("Europe/Paris"); }
+
+        @Override
+        public Clock withZone(ZoneId zone) { return this; }
+
+        @Override
+        public Instant instant() { return instant; }
     }
 
     private static class BarrierFausse implements Barrier {
