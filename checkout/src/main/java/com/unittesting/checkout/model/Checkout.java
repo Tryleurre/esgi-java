@@ -112,7 +112,10 @@ public class Checkout {
     /** One point per started euro of the total (0,01 € to 1,00 € = 1 point). */
     public int pointsEarned() {
         int total = total();
-        return total == 0 ? 0 : (total + 99) / 100;
+        if (total == 0) {
+            return 0;
+        }
+        return (int) Math.ceil(total / 100.0);
     }
 
     /**
