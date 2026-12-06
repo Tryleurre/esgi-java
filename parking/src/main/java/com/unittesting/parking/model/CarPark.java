@@ -69,9 +69,12 @@ public class CarPark {
             throw new IllegalStateException("Ticket already used");
         }
         int amount = amountDue(ticket);
-        boolean accepted = terminal.charge(amount) || amount == 0;
+        boolean accepted = amount == 0 || terminal.charge(amount);
+        if (!accepted) {
+            return false;
+        }
         ticket.recordPayment(amount, now());
-        return accepted;
+        return true;
     }
 
     /** Sells an exit pass for a lost ticket (flat fee). Empty if the payment is refused. */
