@@ -22,4 +22,10 @@ class TariffTest {
         ZonedDateTime entree = ZonedDateTime.of(2026, 12, 6, 10, 0, 0, 0, PARIS);
         assertThat(new Tariff().price(entree, entree.plusHours(1))).isEqualTo(240);
     }
+
+    @Test
+    void uneHeureQuiCommenceLaNuitUtiliseLeTarifDeNuit() {
+        ZonedDateTime entree = ZonedDateTime.of(2026, 12, 6, 20, 0, 0, 0, PARIS);
+        assertThat(new Tariff().price(entree, entree.plusHours(1))).isEqualTo(100);
+    }
 }
