@@ -127,12 +127,12 @@ public class Checkout {
     public boolean pay() {
         requireOpen();
         int total = total();
+        if (!terminal.charge(total)) {
+            return false;
+        }
         printer.print(new Receipt(List.copyOf(lines), discounts(), total, pointsEarned()));
         if (hasLoyaltyCard()) {
             loyaltyPoints += pointsEarned();
-        }
-        if (!terminal.charge(subtotal())) {
-            return false;
         }
         int earned = pointsEarned();
         paid = true;
