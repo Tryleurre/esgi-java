@@ -32,6 +32,17 @@ class CarParkTest {
         assertThat(fixture.parking.freeSpaces()).isEqualTo(1);
     }
 
+    @Test
+    void lesNumerosDeTicketNeSontPasReutilises() {
+        Fixture fixture = new Fixture(1);
+        Ticket premier = fixture.parking.enter().orElseThrow();
+        fixture.parking.exit(premier);
+
+        Ticket second = fixture.parking.enter().orElseThrow();
+
+        assertThat(second.number()).isEqualTo(2);
+    }
+
     private static class Fixture {
         private final BarrierFausse entree = new BarrierFausse();
         private final ImprimanteFausse imprimante = new ImprimanteFausse();
