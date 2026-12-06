@@ -40,4 +40,11 @@ class TariffTest {
         ZonedDateTime entree = ZonedDateTime.of(2026, 12, 6, 8, 0, 0, 0, PARIS);
         assertThat(new Tariff().price(entree, entree.plusDays(2))).isEqualTo(3600);
     }
+
+    @Test
+    void utiliseLaDureeReelleLorsDuChangementDheure() {
+        ZonedDateTime entree = ZonedDateTime.of(2026, 3, 29, 1, 30, 0, 0, PARIS);
+        ZonedDateTime sortie = ZonedDateTime.of(2026, 3, 29, 4, 30, 0, 0, PARIS);
+        assertThat(new Tariff().price(entree, sortie)).isEqualTo(200);
+    }
 }
