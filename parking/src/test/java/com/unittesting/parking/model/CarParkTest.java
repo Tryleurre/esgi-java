@@ -55,15 +55,27 @@ class CarParkTest {
         assertThat(fixture.parking.amountDue(ticket)).isEqualTo(240);
     }
 
+    @Test
+    void unPaiementRefuseNeMarquePasLeTicketCommePaye() {
+        Fixture fixture = new Fixture(1);
+        Ticket ticket = fixture.parking.enter().orElseThrow();
+        fixture.clock.avancer(2, ChronoUnit.HOURS);
+        fixture.terminal.accepte = false;
+
+        assertThat(fixture.parking.pay(ticket)).isFalse();
+        assertThat(ticket.isPaid()).isFalse();
+    }
+
     private static class Fixture {
         private final TestClock clock = new TestClock();
         private final BarrierFausse entree = new BarrierFausse();
         private final ImprimanteFausse imprimante = new ImprimanteFausse();
+        private final TerminalFaux terminal = new TerminalFaux(true);
         private final CarPark parking;
 
         private Fixture(int capacity) {
             parking = new CarPark(capacity, clock, new Tariff(), entree, new BarrierFausse(),
-                    imprimante, cents -> true);
+                    imprimante, terminal);
         }
     }
 
@@ -94,5 +106,14 @@ class CarParkTest {
 
         @Override
         public void print(Ticket ticket) { tickets.add(ticket); }
+    }
+
+    private static class TerminalFaux implements PaymentTerminal {
+        private boolean accepte;
+
+        private TerminalFaux(boolean accepte) { this.accepte = accepte; }
+
+        @Override
+        public boolean charge(int cents) { return accepte; }
     }
 }
