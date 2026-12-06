@@ -28,7 +28,7 @@ public class Tariff {
             return 0;
         }
         long seconds = stay.toSeconds();
-        int hours = (int) (seconds / 3600 + 1);
+        int hours = (int) ((seconds + 3599) / 3600);
         int total = 0;
         int block = 0;
         for (int k = 0; k < hours; k++) {
