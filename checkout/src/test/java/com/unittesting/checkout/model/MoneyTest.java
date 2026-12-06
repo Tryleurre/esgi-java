@@ -11,4 +11,9 @@ class MoneyTest {
     void formatsEurosAndCents() {
         assertThat(Money.format(130)).isEqualTo("1,30 €");
     }
+
+    @Test
+    void afficheCorrectementUnPrixNegatif() {
+        assertThat(Money.format(-180)).isEqualTo("-1,80 €");
+    }
 }
