@@ -66,4 +66,19 @@ class CheckoutTest {
 
         assertThat(caisse.pointsEarned()).isEqualTo(5);
     }
+
+    @Test
+    void regroupeUnArticleMemeSiUnAutreArticleEstScanneEntreLesDeux() {
+        Product yaourt = new Product("Y", "Yaourt", 100, false);
+        Product lait = new Product("L", "Lait", 200, false);
+        Checkout caisse = new Checkout(code -> code.equals("Y") ? Optional.of(yaourt) : Optional.of(lait),
+                List.of(), null, null, null, Clock.systemUTC());
+
+        caisse.scan("Y");
+        caisse.scan("L");
+        caisse.scan("Y");
+
+        assertThat(caisse.lines()).hasSize(2);
+        assertThat(caisse.lines().get(0).quantity()).isEqualTo(2);
+    }
 }
