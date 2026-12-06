@@ -1,0 +1,25 @@
+package com.unittesting.checkout.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+class CheckoutTest {
+
+    @Test
+    void accepteCouponPourDixEurosPile() {
+        Product produit = new Product("123", "Article", 1000, false);
+        Checkout caisse = new Checkout(code -> Optional.of(produit), List.of(), null, null, null,
+                Clock.systemUTC());
+        caisse.scan("123");
+
+        Coupon coupon = new Coupon("PROMO", 200, 1000, LocalDate.now().plusDays(10));
+
+        assertThat(caisse.applyCoupon(coupon)).isTrue();
+    }
+}
