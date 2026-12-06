@@ -34,4 +34,15 @@ class CheckoutTest {
 
         assertThat(caisse.applyCoupon(coupon)).isTrue();
     }
+
+    @Test
+    void totalNeDevientPasNegatif() {
+        Product produit = new Product("123", "Article", 500, false);
+        Checkout caisse = new Checkout(code -> Optional.of(produit), List.of(), null, null, null,
+                Clock.systemUTC());
+        caisse.scan("123");
+        caisse.applyCoupon(new Coupon("PROMO", 800, 0, LocalDate.now().plusDays(10)));
+
+        assertThat(caisse.total()).isZero();
+    }
 }
