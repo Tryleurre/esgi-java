@@ -9,6 +9,11 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
+
 class CheckoutTest {
 
     @Test
@@ -85,34 +90,15 @@ class CheckoutTest {
     @Test
     void debiteLeTotalEtImprimeApresUnPaiementAccepte() {
         Product produit = new Product("123", "Article", 1000, false);
-        TerminalFaux terminal = new TerminalFaux(true);
-        ImprimanteFausse imprimante = new ImprimanteFausse();
+        PaymentTerminal terminal = mock(PaymentTerminal.class);
+        ReceiptPrinter imprimante = mock(ReceiptPrinter.class);
+        when(terminal.charge(1000)).thenReturn(true);
         Checkout caisse = new Checkout(code -> Optional.of(produit), List.of(), null, terminal,
                 imprimante, Clock.systemUTC());
         caisse.scan("123");
 
         assertThat(caisse.pay()).isTrue();
-        assertThat(terminal.montant).isEqualTo(1000);
-        assertThat(imprimante.recu).isNotNull();
-    }
-
-    private static class TerminalFaux implements PaymentTerminal {
-        private final boolean accepte;
-        private int montant;
-
-        private TerminalFaux(boolean accepte) { this.accepte = accepte; }
-
-        @Override
-        public boolean charge(int cents) {
-            montant = cents;
-            return accepte;
-        }
-    }
-
-    private static class ImprimanteFausse implements ReceiptPrinter {
-        private Receipt recu;
-
-        @Override
-        public void print(Receipt receipt) { recu = receipt; }
+        verify(terminal).charge(1000);
+        verify(imprimante).print(any(Receipt.class));
     }
 }

@@ -6,10 +6,24 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class TariffTest {
 
     private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+
+    @ParameterizedTest
+    @CsvSource({
+            "8, 240",
+            "19, 240",
+            "20, 100"
+    })
+    void choisitLeTarifSelonLHeure(int heure, int tarifAttendu) {
+        ZonedDateTime moment = ZonedDateTime.of(2026, 12, 6, heure, 0, 0, 0, PARIS);
+
+        assertThat(new Tariff().rateAt(moment)).isEqualTo(tarifAttendu);
+    }
 
     @Test
     void quinzeMinutesSontGratuites() {
