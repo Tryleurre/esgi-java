@@ -55,4 +55,15 @@ class CheckoutTest {
 
         assertThat(caisse.pointsEarned()).isEqualTo(2);
     }
+
+    @Test
+    void calculeLesPointsApresReduction() {
+        Product produit = new Product("123", "Article", 1000, false);
+        Checkout caisse = new Checkout(code -> Optional.of(produit), List.of(), null, null, null,
+                Clock.systemUTC());
+        caisse.scan("123");
+        caisse.applyCoupon(new Coupon("PROMO", 500, 0, LocalDate.now().plusDays(10)));
+
+        assertThat(caisse.pointsEarned()).isEqualTo(5);
+    }
 }
